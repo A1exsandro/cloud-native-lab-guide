@@ -15,8 +15,15 @@ hero:
 ---
 
 import { Aside } from '@astrojs/starlight/components';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 
 <Aside type="caution" title="Work in progress">
   The guide is being written. The first chapters and the interactive 3D view of the architecture are coming in
   version 0.1.
 </Aside>
+
+## The platform you will build
+
+One server on AWS runs a small Kubernetes cluster with real applications and the services they need. Every box links to the files that create it.
+
+<ArchitectureDiagram />
