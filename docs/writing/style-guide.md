@@ -17,7 +17,16 @@ The reader knows Linux, Git and a little Docker, and has never run Kubernetes in
 
 ## Structure
 
-- Every chapter follows the template: **Goal, Why, Prerequisites, Steps, Verify, Common errors, Cost, Next**.
+There are two page types:
+
+| Type         | Used for                                                         | Sections                                                                                             |
+| ------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Concept**  | Explanations without commands (introduction, architecture, cost) | Goal, topic sections with their **why**, Next                                                        |
+| **Hands-on** | Building something                                               | Goal, Why, Prerequisites, Steps, Verify, Common errors, Cost, Next ([template](chapter-template.md)) |
+
+Both types set `lab:` and start with a Goal.
+
+- Every hands-on chapter follows the template: **Goal, Why, Prerequisites, Steps, Verify, Common errors, Cost, Next**.
 - **Why comes before the steps.** A reader who knows the reason can fix a step that fails; a reader who only copies cannot.
 - Headings in **sentence case:** "Create the cluster", not "Create The Cluster".
 - Steps are numbered and start with a verb in the imperative: "Install K3s".
@@ -67,8 +76,9 @@ Use Starlight asides, and not too many: one per section at most.
 
 ## Cost
 
-- Every chapter has a Cost section with numbers: what is free, what is not, and how to stay at zero cost.
+- Every hands-on chapter has a Cost section with numbers: what is free, what is not, and how to stay at zero cost.
 - The lab runs at zero additional cost; say so when a step is free, and offer a free alternative when one exists.
+- Prices come from the provider's official pricing pages, with the region, the date they were checked and a link. Never estimate a price.
 
 ## Before the pull request
 

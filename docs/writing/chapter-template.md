@@ -7,6 +7,8 @@ sidebar:
 ---
 
 <!--
+Template for a HANDS-ON chapter. Concept pages (no commands) use only Goal, topic sections and Next:
+see "Structure" in docs/writing/style-guide.md.
 Copy this file to src/content/docs/<group>/<slug>.md (or .mdx if it uses components).
 Delete every comment before you open the pull request.
 Rules: docs/writing/style-guide.md. Decisions: docs/adr/.
