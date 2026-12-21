@@ -1,0 +1,159 @@
+{
+  "lab": "v0.1.0",
+  "nodes": [
+    {
+      "id": "users",
+      "label": "Users",
+      "kind": "external",
+      "summary": "People using the applications in a browser."
+    },
+    {
+      "id": "letsencrypt",
+      "label": "Let's Encrypt",
+      "kind": "external",
+      "summary": "Free certificate authority that issues the TLS certificates."
+    },
+    {
+      "id": "aws",
+      "label": "AWS us-east-2",
+      "kind": "cloud",
+      "summary": "One AWS region, created with Terraform.",
+      "source": "infrastructure/terraform/environments/aws"
+    },
+    {
+      "id": "vpc",
+      "label": "VPC · public subnet · security group",
+      "kind": "network",
+      "parent": "aws",
+      "summary": "A VPC without NAT Gateway; the security group allows HTTP and HTTPS from the internet and administration only from one address.",
+      "source": "docs/adr/0008-aws-security-groups-strategy.md"
+    },
+    {
+      "id": "instance",
+      "label": "EC2 m7i-flex.large · Debian 13",
+      "kind": "host",
+      "parent": "vpc",
+      "summary": "One instance with 2 vCPU, 8 GB of memory and a 40 GB gp3 disk.",
+      "source": "docs/adr/0012-aws-single-node-k3s-platform.md"
+    },
+    {
+      "id": "k3s",
+      "label": "K3s single-node cluster",
+      "kind": "cluster",
+      "parent": "instance",
+      "summary": "Lightweight Kubernetes with containerd and local-path storage.",
+      "source": "docs/adr/0011-kubernetes-distribution-strategy.md"
+    },
+    { "id": "ns-kube-system", "label": "kube-system", "kind": "namespace", "parent": "k3s" },
+    { "id": "ns-cert-manager", "label": "cert-manager", "kind": "namespace", "parent": "k3s" },
+    { "id": "ns-vocabulary", "label": "vocabulary", "kind": "namespace", "parent": "k3s" },
+    { "id": "ns-portfolio3d", "label": "portfolio3d", "kind": "namespace", "parent": "k3s" },
+    { "id": "ns-identity", "label": "identity", "kind": "namespace", "parent": "k3s" },
+    { "id": "ns-database", "label": "database", "kind": "namespace", "parent": "k3s" },
+    { "id": "ns-storage", "label": "storage", "kind": "namespace", "parent": "k3s" },
+    { "id": "ns-registry", "label": "registry", "kind": "namespace", "parent": "k3s" },
+    {
+      "id": "traefik",
+      "label": "Traefik",
+      "kind": "ingress",
+      "parent": "ns-kube-system",
+      "summary": "Ingress controller: receives all HTTP and HTTPS traffic and redirects HTTP to HTTPS.",
+      "public": true,
+      "source": "platform/kubernetes/platform/traefik"
+    },
+    {
+      "id": "cert-manager",
+      "label": "cert-manager",
+      "kind": "service",
+      "parent": "ns-cert-manager",
+      "summary": "Requests and renews a TLS certificate for every Ingress.",
+      "source": "platform/kubernetes/platform/cert-manager"
+    },
+    {
+      "id": "vocabulary-app",
+      "label": "Vocabulary app",
+      "kind": "service",
+      "parent": "ns-vocabulary",
+      "summary": "React frontend served by non-root nginx.",
+      "public": true,
+      "source": "platform/kubernetes/base/vocabulary/app"
+    },
+    {
+      "id": "vocabulary-api",
+      "label": "Vocabulary API",
+      "kind": "service",
+      "parent": "ns-vocabulary",
+      "summary": "FastAPI backend: data in PostgreSQL, audio and images in MinIO, tokens checked by Keycloak.",
+      "public": true,
+      "source": "platform/kubernetes/base/vocabulary/api"
+    },
+    {
+      "id": "portfolio3d",
+      "label": "Portfolio3d",
+      "kind": "service",
+      "parent": "ns-portfolio3d",
+      "summary": "Static 3D portfolio website.",
+      "public": true,
+      "source": "platform/kubernetes/base/portfolio3d"
+    },
+    {
+      "id": "keycloak",
+      "label": "Keycloak",
+      "kind": "service",
+      "parent": "ns-identity",
+      "summary": "Identity provider: login for the applications with OpenID Connect.",
+      "public": true,
+      "source": "docs/guides/keycloak/keycloak-deployment.md"
+    },
+    {
+      "id": "postgresql",
+      "label": "PostgreSQL",
+      "kind": "datastore",
+      "parent": "ns-database",
+      "summary": "Database for the API and Keycloak, on a persistent volume.",
+      "source": "platform/kubernetes/base/postgresql"
+    },
+    {
+      "id": "postgresql-backup",
+      "label": "Daily backup",
+      "kind": "job",
+      "parent": "ns-database",
+      "summary": "CronJob that runs pg_dump every night with a read-only user; copies are also kept off the server.",
+      "source": "docs/guides/postgresql/backup-restore.md"
+    },
+    {
+      "id": "minio",
+      "label": "MinIO",
+      "kind": "datastore",
+      "parent": "ns-storage",
+      "summary": "S3-compatible object storage for audio and images.",
+      "public": true,
+      "source": "platform/kubernetes/base/minio"
+    },
+    {
+      "id": "registry",
+      "label": "Image registry",
+      "kind": "datastore",
+      "parent": "ns-registry",
+      "summary": "Private container registry with authentication; the cluster pulls application images from it.",
+      "public": true,
+      "source": "platform/kubernetes/base/registry"
+    }
+  ],
+  "connections": [
+    { "from": "users", "to": "traefik", "label": "HTTPS" },
+    { "from": "traefik", "to": "vocabulary-app", "label": "routes" },
+    { "from": "traefik", "to": "vocabulary-api", "label": "routes" },
+    { "from": "traefik", "to": "portfolio3d", "label": "routes" },
+    { "from": "traefik", "to": "keycloak", "label": "routes" },
+    { "from": "traefik", "to": "minio", "label": "routes" },
+    { "from": "traefik", "to": "registry", "label": "routes" },
+    { "from": "cert-manager", "to": "letsencrypt", "label": "requests certificates (HTTP-01)" },
+    { "from": "vocabulary-api", "to": "postgresql", "label": "SQL" },
+    { "from": "vocabulary-api", "to": "minio", "label": "S3 API" },
+    { "from": "vocabulary-api", "to": "keycloak", "label": "token introspection" },
+    { "from": "keycloak", "to": "postgresql", "label": "SQL" },
+    { "from": "postgresql-backup", "to": "postgresql", "label": "pg_dump" },
+    { "from": "k3s", "to": "registry", "label": "pulls images" }
+  ]
+}

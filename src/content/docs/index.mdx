@@ -1,0 +1,29 @@
+---
+title: Build a Cloud Native Platform, Step by Step
+description: Build a small cloud native platform on AWS with Kubernetes, step by step, and learn why each choice was made.
+template: splash
+hero:
+  tagline: Build a small cloud native platform on AWS with Kubernetes, step by step. Every chapter explains what to do and why.
+  actions:
+    - text: Start here
+      link: /start/introduction/
+      icon: right-arrow
+    - text: The platform on GitHub
+      link: https://github.com/A1exsandro/cloud-native-lab
+      icon: external
+      variant: minimal
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+<Aside type="caution" title="Work in progress">
+  The guide is being written. The first pages are in **Start here**; the hands-on chapters and the interactive
+  3D view are coming next.
+</Aside>
+
+## The platform you will build
+
+One server on AWS runs a small Kubernetes cluster with real applications and the services they need. Every box links to the files that create it.
+
+<ArchitectureDiagram />
