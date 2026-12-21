@@ -51,6 +51,31 @@ docker run --rm -p 8080:80 --user 101 --cap-drop ALL --read-only --tmpfs /tmp la
 
 The image runs as the non-root nginx user (UID 101) with all capabilities dropped and a read-only root filesystem, the same as in the cluster.
 
+## CI and Releases
+
+| Workflow                                       | When                                             | What it does                                                                                                                                                                                                                                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`ci.yml`](.github/workflows/ci.yml)           | Pull requests and pushes to `develop` and `main` | Format, lint, `astro check` and build (the build fails on a broken internal link), then the image build, [`scripts/smoke-test.sh`](scripts/smoke-test.sh) and a Trivy scan. Nothing is pushed.                                                                                                                     |
+| [`release.yml`](.github/workflows/release.yml) | `vX.Y.Z` tags                                    | After approval in the `release` environment: build, smoke test, Trivy, SPDX SBOM, push to `registry.nst.art.br/lab-guide` as `ci-push`, cosign keyless signature and SBOM attestation ([cloud-native-lab ADR-0014](https://github.com/A1exsandro/cloud-native-lab/blob/main/docs/adr/0014-image-supply-chain.md)). |
+
+To release, set the version in `package.json` and `package-lock.json` through a pull request, merge `develop` into `main`, then tag `main`:
+
+```bash
+git switch main && git pull --ff-only
+git tag -a vX.Y.Z -m "lab-guide X.Y.Z"
+git push origin vX.Y.Z
+```
+
+The pipeline refuses a tag that does not match `package.json` or a version that already exists in the registry. Verify the signature with the digest from the job summary:
+
+```bash
+cosign verify registry.nst.art.br/lab-guide@sha256:<digest> \
+  --certificate-identity https://github.com/A1exsandro/cloud-native-lab-guide/.github/workflows/release.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Deployment is manual, through [cloud-native-lab](https://github.com/A1exsandro/cloud-native-lab).
+
 ## Project Layout
 
 ```text
@@ -59,6 +84,8 @@ src/content.config.ts
 astro.config.mjs    # site, sidebar and integrations
 docs/adr/           # decisions about this site
 nginx.conf          # static file server, security headers, caching
+scripts/            # smoke test for the container image
+.github/            # workflows, issue forms, pull request template
 Dockerfile
 ```
 
