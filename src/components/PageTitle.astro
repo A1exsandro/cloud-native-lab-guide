@@ -1,0 +1,22 @@
+---
+// Starlight's page title, followed by the lab release the chapter was tested with (ADR-0003).
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const { lab } = Astro.locals.starlightRoute.entry.data;
+const tagUrl = lab ? `https://github.com/A1exsandro/cloud-native-lab/tree/${lab}` : undefined;
+---
+
+<Default />
+{lab && (
+  <p class="lab-version">
+    Tested with <a href={tagUrl}>cloud-native-lab {lab}</a>
+  </p>
+)}
+
+<style>
+  .lab-version {
+    margin-top: 0.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

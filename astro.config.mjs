@@ -19,6 +19,10 @@ export default defineConfig({
       description:
         'Build a small cloud native platform on AWS with Kubernetes, step by step: what to do and why.',
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
+      components: {
+        // Adds the tested lab release under the title (ADR-0003).
+        PageTitle: './src/components/PageTitle.astro',
+      },
       editLink: { baseUrl: `${repository}/edit/develop/` },
       sidebar: [
         {
