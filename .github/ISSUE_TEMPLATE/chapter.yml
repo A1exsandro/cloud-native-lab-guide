@@ -1,0 +1,31 @@
+name: Chapter
+description: Write or update a tutorial chapter.
+labels: [content]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What the reader can do after this chapter.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The decision this chapter explains, with links to the ADRs.
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Task list of sections and commands.
+      value: '- [ ] '
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: How we know the chapter is finished.
+    validations:
+      required: true

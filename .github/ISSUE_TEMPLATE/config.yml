@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Platform question
+    url: https://github.com/A1exsandro/cloud-native-lab/issues
+    about: Questions about the platform itself belong in cloud-native-lab.
