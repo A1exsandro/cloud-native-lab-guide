@@ -1,6 +1,6 @@
 {
   "name": "lab-guide",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Step-by-step tutorial of the Cloud Native Lab platform: what to do and why.",

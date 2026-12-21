@@ -95,7 +95,7 @@ const describe = (n: ArchitectureNode) =>
             <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={container ? 10 : 6} />
             <text x={b.x + 10} y={b.y + (container ? 20 : ITEM_H / 2 + 5)}>
               {b.node.label}
-              {b.node.public && <tspan class="public"> ● public</tspan>}
+              {b.node.public && <tspan class="public"> ●</tspan>}
             </text>
             <title>{describe(b.node)}</title>
           </g>
@@ -147,10 +147,15 @@ const describe = (n: ArchitectureNode) =>
   svg {
     display: block;
     width: 100%;
-    min-width: 760px; /* below this, scroll instead of shrinking text */
     height: auto;
     font-family: var(--sl-font);
-    font-size: 15px;
+    font-size: 17px;
+  }
+  /* Fit the column on desktop; on narrow screens scroll instead of shrinking the text. */
+  @media (max-width: 50rem) {
+    svg {
+      min-width: 640px;
+    }
   }
   .node rect {
     fill: var(--sl-color-bg);
@@ -176,11 +181,11 @@ const describe = (n: ArchitectureNode) =>
   }
   .container text {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 15px;
   }
   .public {
     fill: var(--sl-color-accent-high);
-    font-size: 12px;
+    font-size: 16px;
   }
   a:hover rect,
   a:focus-visible rect {
