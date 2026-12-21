@@ -1,0 +1,23 @@
+name: Error in the guide
+description: A command that fails, a wrong explanation, a broken link or a display problem.
+labels: [bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: URL of the page.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Expected result, actual result and, for a command, the full error output.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and operating system, or tool versions for a command.
