@@ -2,7 +2,7 @@
 
 A step-by-step tutorial of the [Cloud Native Lab](https://github.com/A1exsandro/cloud-native-lab) platform, with an interactive 3D view of its architecture. Every chapter explains **what** to do and **why**.
 
-**Status:** in development (milestone [v0.1 - MVP](https://github.com/A1exsandro/cloud-native-lab-guide/milestone/1)). The site will be published at https://lab.nst.art.br.
+**Status:** v0.1.0, live at https://lab.nst.art.br. Next: the first hands-on chapters and the 3D view ([milestone v0.2](https://github.com/A1exsandro/cloud-native-lab-guide/milestone/2)).
 
 ## What You Will Build
 
