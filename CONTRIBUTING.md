@@ -27,6 +27,11 @@ A change is done when:
 
 Decisions about this site are recorded as ADRs in [docs/adr/](docs/adr/). Decisions about the platform belong in the [cloud-native-lab ADRs](https://github.com/A1exsandro/cloud-native-lab/tree/main/docs/adr); this site was decided in its ADR-0015.
 
+Rules that every change must follow:
+
+- [ADR-0002](docs/adr/0002-3d-islands-with-2d-fallback.md): 3D is an enhancement on top of a 2D diagram that works without JavaScript and WebGL.
+- [ADR-0003](docs/adr/0003-content-accuracy.md): chapters are pinned to a cloud-native-lab release, and the architecture lives in one data file.
+
 ## Security
 
 - Never commit secrets or `.env` files. The site has no backend and needs no secrets.
