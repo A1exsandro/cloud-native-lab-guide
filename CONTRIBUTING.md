@@ -17,11 +17,18 @@ Suggestions, corrections and questions are welcome as issues. For a pull request
 A change is done when:
 
 - [ ] It solves the linked issue and meets its acceptance criteria.
+- [ ] A chapter follows the chapter template and the style guide, and sets `lab:`.
 - [ ] `npm run format:check`, `npm run lint`, `npm run check` and `npm run build` pass.
 - [ ] Commands in the text were run against the real platform, and their file links point to a release tag of [cloud-native-lab](https://github.com/A1exsandro/cloud-native-lab).
 - [ ] No real IP addresses, account IDs, credentials or other private infrastructure details.
 - [ ] The page works without WebGL and with JavaScript disabled, except for the 3D scene itself.
 - [ ] A decision with lasting impact has an ADR.
+
+## Writing a Chapter
+
+1. Copy the [chapter template](docs/writing/chapter-template.md) into `src/content/docs/<group>/<slug>.md`.
+2. Follow the [style guide](docs/writing/style-guide.md): plain English, the reason before the steps, one command per block, placeholders, no private details.
+3. Set `lab:` to the cloud-native-lab release you tested with. The build rejects any other format.
 
 ## Decisions
 

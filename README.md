@@ -83,6 +83,7 @@ src/content/docs/   # pages, in Markdown and MDX
 src/content.config.ts
 astro.config.mjs    # site, sidebar and integrations
 docs/adr/           # decisions about this site
+docs/writing/       # chapter template and style guide
 nginx.conf          # static file server, security headers, caching
 scripts/            # smoke test for the container image
 .github/            # workflows, issue forms, pull request template
