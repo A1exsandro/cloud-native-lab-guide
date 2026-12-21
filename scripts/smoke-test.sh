@@ -28,7 +28,7 @@ home="$(curl --silent "$url/")"
 check "home page has the site title" grep -qF '<title>' <<< "$home"
 check "home page is plain HTML (content without JavaScript)" grep -qF 'step by step' <<< "$home"
 check "architecture diagram is in the HTML (no JavaScript needed)" grep -qF 'class="architecture' <<< "$home"
-check "about page returns 200" status /start/about/ 200
+check "introduction page returns 200" status /start/introduction/ 200
 check "unknown page returns 404" status /no-such-page/ 404
 check "404 page is the site's own page" grep -qF 'Cloud Native Lab Guide' <<< "$(curl --silent "$url/no-such-page/")"
 check "search index is published" status /pagefind/pagefind.js 200

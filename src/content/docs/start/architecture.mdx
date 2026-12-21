@@ -1,0 +1,86 @@
+---
+title: Architecture overview
+description: The components of the Cloud Native Lab, how they connect, and why each one is there.
+lab: v0.1.0
+sidebar:
+  order: 2
+---
+
+import ArchitectureDiagram from '../../../components/ArchitectureDiagram.astro';
+
+The lab is one AWS server that runs a small Kubernetes cluster. This page shows every part and gives the reason for each one in a few sentences.
+
+## Goal
+
+After this page, you can name each component, say what it does, and explain why it was chosen.
+
+## The diagram
+
+<ArchitectureDiagram />
+
+A request follows this path: a user opens a page over HTTPS, the request reaches the server through the AWS firewall, Traefik reads the hostname and sends it to the right application, and the application uses the platform services it needs.
+
+## Why each part is there
+
+### AWS: one region, one server
+
+**What:** a VPC with one public subnet, a security group and one EC2 instance (`m7i-flex.large`: 2 vCPU, 8 GiB of memory) with a 40 GB disk.
+
+**Why:** one server is the smallest setup that can run the whole platform, and it keeps the cost and the operation simple. The VPC has **no NAT Gateway**, which would add a fixed hourly charge; the server has a public address instead. The security group allows web traffic from the internet and administration (SSH and the Kubernetes API) only from one address.
+
+**Cost of the choice:** no high availability. If the server stops, everything stops. Backups protect the data, not the uptime.
+
+ADRs: [network](https://github.com/A1exsandro/cloud-native-lab/blob/v0.1.0/docs/adr/0007-aws-network-architecture.md), [security groups](https://github.com/A1exsandro/cloud-native-lab/blob/v0.1.0/docs/adr/0008-aws-security-groups-strategy.md), [single-node platform](https://github.com/A1exsandro/cloud-native-lab/blob/v0.1.0/docs/adr/0012-aws-single-node-k3s-platform.md).
+
+### Terraform and Ansible: everything as code
+
+**What:** Terraform creates the AWS resources; Ansible configures Debian and installs K3s.
+
+**Why:** a server built by hand cannot be rebuilt exactly. With code, the platform can be recreated from an empty account, and every change is reviewed in Git. The Terraform state stays on one workstation and is backed up encrypted, because a remote state bucket would add cost.
+
+ADR: [local Terraform state with encrypted backup](https://github.com/A1exsandro/cloud-native-lab/blob/v0.1.0/docs/adr/0013-local-terraform-state-encrypted-backup.md).
+
+### K3s: Kubernetes that fits on one server
+
+**What:** a certified Kubernetes distribution packaged as one binary, with containerd, Traefik and local storage included.
+
+**Why:** full Kubernetes distributions need more memory and more parts to install. K3s gives the same Kubernetes API, so manifests and skills work on any other cluster later.
+
+ADR: [Kubernetes distribution](https://github.com/A1exsandro/cloud-native-lab/blob/v0.1.0/docs/adr/0011-kubernetes-distribution-strategy.md).
+
+### Traefik and cert-manager: HTTPS for every service
+
+**What:** Traefik, included in K3s, receives all HTTP and HTTPS traffic, redirects HTTP to HTTPS and routes each hostname to its service. cert-manager requests a free certificate from Let's Encrypt for every hostname and renews it automatically.
+
+**Why:** one entry point for all services means one place for TLS and redirects. Free, automatic certificates remove a manual task that is easy to forget.
+
+### Platform services: what the applications need
+
+| Service    | What it does                               | Why this one                                                             |
+| ---------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| PostgreSQL | Database for the API and Keycloak          | Reliable, open source, one instance serves several databases             |
+| Keycloak   | Login with OpenID Connect                  | Applications do not store passwords; one identity provider for every app |
+| MinIO      | S3-compatible storage for audio and images | The same S3 API as AWS, without paying for S3                            |
+| Registry   | Private store for container images         | Images stay under your control; the cluster pulls from it                |
+
+All of them store data on the server's disk with K3s local-path volumes. Replicated storage was not used, because it adds nothing on a single server.
+
+### Applications: separate repositories
+
+**What:** each application has its own repository; this lab only holds how they are deployed.
+
+**Why:** application code and platform configuration change for different reasons and at different speeds. Keeping them apart keeps each history clear.
+
+ADR: [application repositories](https://github.com/A1exsandro/cloud-native-lab/blob/v0.1.0/docs/adr/0010-application-repository-strategy.md).
+
+### Backups: off the server and tested
+
+**What:** a nightly job dumps PostgreSQL with a read-only user. Database dumps and object storage are copied encrypted to a workstation and a private repository, and a script restores them in a throwaway container to prove they work.
+
+**Why:** a backup on the same disk is lost with the disk, and a backup that was never restored is only a hope. Snapshots and S3 were not used, because they add AWS cost.
+
+See the [PostgreSQL backup runbook](https://github.com/A1exsandro/cloud-native-lab/blob/v0.1.0/docs/guides/postgresql/backup-restore.md).
+
+## Next
+
+Before you create anything, check [what the lab costs](/start/cost/).
