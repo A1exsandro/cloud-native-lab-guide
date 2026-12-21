@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import starlight from '@astrojs/starlight';
+import starlightLinksValidator from 'starlight-links-validator';
 
 const repository = 'https://github.com/A1exsandro/cloud-native-lab-guide';
 
@@ -12,6 +13,8 @@ export default defineConfig({
   output: 'static',
   integrations: [
     starlight({
+      // Fails the build on a broken internal link (page or heading anchor).
+      plugins: [starlightLinksValidator()],
       title: 'Cloud Native Lab Guide',
       description:
         'Build a small cloud native platform on AWS with Kubernetes, step by step: what to do and why.',
