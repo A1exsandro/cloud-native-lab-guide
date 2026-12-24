@@ -1,5 +1,6 @@
 # Build: same Node major version as .nvmrc
-FROM node:22-alpine AS builder
+# Static output (same on every platform): build once on the build machine.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 
 WORKDIR /app
 ENV ASTRO_TELEMETRY_DISABLED=1
